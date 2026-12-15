@@ -1,6 +1,6 @@
 # finchirp
 
-A tiny coding agent: single small Python package, one dependency (`requests`), streaming output, tool loop, permission prompts. Inspired by nanoGPT's "keep it minimal" style.
+A tiny coding agent: single small Python package, one dependency (`requests`), streaming output, tool loop, permission prompts.
 
 ## Install
 

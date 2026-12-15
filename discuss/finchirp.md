@@ -1,6 +1,6 @@
 # finchirp
 
-极简的终端编码 agent。极简实现：Python 3.8+，唯一依赖 requests，参考 nanoGPT 的单文件风格。
+极简的终端编码 agent。极简实现：Python 3.8+，唯一依赖 requests。
 
 ## 结构
 - `finchirp/cli.py`：参数解析、REPL、斜杠命令（/help /clear /model /continue /exit）、-p 单次模式
