@@ -4,12 +4,12 @@ import platform
 import sys
 
 from . import ui
+from .config import load_base_prompt
 from .llm import LLM
 from .tools import TOOLS, execute_tool
 
 # 给模型的系统提示词，告诉它身份、运行环境和工作规则
-SYSTEM_PROMPT = """You are finchirp, a coding agent running in the user's terminal.
-You help with software engineering tasks: reading, writing and fixing code, running commands, debugging.
+SYSTEM_PROMPT = """You are finchirp, running in the user's terminal.
 
 Environment:
 - Working directory: {cwd}
@@ -35,12 +35,15 @@ class Agent:
         self.cwd = os.path.realpath(root)    # 工具操作的根目录，所有路径限制在其中
         self.messages = []                   # 完整对话历史（规范消息格式，见 llm.py）
         self.auto_tools = set()              # 用户选了"总是允许"的工具名集合
-        # 把当前环境填进系统提示词
+        # 把当前环境填进系统提示词；服务器端基础 prompt 放在最前面
         self.system = SYSTEM_PROMPT.format(
             cwd=self.cwd,
             os=platform.platform(),
             shell="cmd.exe" if os.name == "nt" else os.environ.get("SHELL", "sh"),
         )
+        base = load_base_prompt()
+        if base:
+            self.system = base + "\n\n" + self.system
 
     def _confirm(self, name, args):
         """敏感工具执行前询问用户。返回 True 允许 / False 拒绝；输入 q 直接退出程序。"""

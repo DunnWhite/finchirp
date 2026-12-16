@@ -88,7 +88,7 @@ TOOLS = [
     },
     {
         "name": "search_kb",
-        "description": "Search the administrator-uploaded knowledge base for relevant document excerpts. Use this when the user asks about documented facts or policies.",
+        "description": "Semantic search over the knowledge base (vector similarity). Best for conceptual questions, explanations, or when the exact wording is unknown.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -96,6 +96,19 @@ TOOLS = [
                 "top_k": {"type": "integer", "description": "Number of excerpts to return (default 5)"},
             },
             "required": ["query"],
+        },
+    },
+    {
+        "name": "grep_kb",
+        "description": "Literal/regex keyword search directly in knowledge base source documents. Best for exact strings, titles, names, or locating a file/section.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "pattern": {"type": "string", "description": "Python regex or literal keyword to search for"},
+                "include": {"type": "string", "description": "Glob filter on filename, e.g. *.md"},
+                "max_results": {"type": "integer", "description": "Max matches to return (default 100)"},
+            },
+            "required": ["pattern"],
         },
     },
 ]
@@ -263,6 +276,13 @@ def _tool_search_kb(args, cwd, _t):
     from . import kb
     results = kb.search(args["query"], args.get("top_k") or 5)
     return kb.format_results(results)
+
+
+def _tool_grep_kb(args, cwd, _t):
+    """直接搜索知识库原始文档里的关键词。"""
+    _require(args, "pattern")
+    from . import kb
+    return kb.grep_docs(args["pattern"], args.get("include") or "*", int(args.get("max_results") or 100))
 
 
 def _tool_grep(args, cwd, _t):

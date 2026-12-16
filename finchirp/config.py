@@ -5,6 +5,15 @@ import os
 # 用户主目录下的配置目录和配置文件路径
 CONFIG_DIR = os.path.join(os.path.expanduser("~"), ".finchirp")
 CONFIG_PATH = os.path.join(CONFIG_DIR, "config.json")
+SYSTEM_PROMPT_PATH = os.path.join(CONFIG_DIR, "SYSTEM.md")
+
+
+def load_base_prompt():
+    """读取服务器端基础 prompt（~/.finchirp/SYSTEM.md）；文件不存在时返回空字符串。"""
+    if not os.path.exists(SYSTEM_PROMPT_PATH):
+        return ""
+    with open(SYSTEM_PROMPT_PATH, "r", encoding="utf-8") as f:
+        return f.read().strip()
 
 # 所有配置项的默认值，配置文件里有同名键会覆盖这里
 DEFAULTS = {

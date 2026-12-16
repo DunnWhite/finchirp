@@ -1,7 +1,9 @@
 """知识库：把文档切块、embedding 后存进 SQLite，按向量相似度检索。"""
 import array
+import fnmatch
 import math
 import os
+import re
 import sqlite3
 import sys
 
@@ -140,6 +142,32 @@ def search(query, top_k=5, cfg=None):
         scored.append((dot / (qnorm * norm), doc, text))
     scored.sort(key=lambda x: x[0], reverse=True)
     return scored[:top_k]
+
+
+def grep_docs(pattern, include="*", max_results=100, cfg=None):
+    """不走向量，直接在 kb_dir/docs 里按正则逐行搜索原文，返回 "文件名:行号: 内容"。"""
+    cfg = cfg or load_config()
+    docs_dir = os.path.join(cfg["kb_dir"], "docs")
+    rx = re.compile(pattern)
+    hits = []
+    for name in sorted(os.listdir(docs_dir)):
+        if not fnmatch.fnmatch(name, include):
+            continue
+        path = os.path.join(docs_dir, name)
+        if not os.path.isfile(path):
+            continue
+        try:
+            if os.path.getsize(path) > 5_000_000:
+                continue
+            with open(path, "r", encoding="utf-8", errors="replace") as f:
+                for i, line in enumerate(f, 1):
+                    if rx.search(line):
+                        hits.append("%s:%d: %s" % (name, i, line.strip()[:300]))
+                        if len(hits) >= max_results:
+                            return "\n".join(hits) + "\n... [more matches not shown]"
+        except OSError:
+            continue
+    return "\n".join(hits) if hits else "(no matches)"
 
 
 def format_results(results):
